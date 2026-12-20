@@ -1,0 +1,30 @@
+* toyboot4e.el
+
+A page to try toyboot4e's Emacs packages in the browser, on GNU Emacs 30 compiled to WebAssembly by
+[[https://github.com/modeverv/wasmacs][wasmacs]], all on the visitor's machine.
+
+Each package's =README.org= is all the page knows of it.  The build installs the package as its Install section does,
+with =package-vc-install=, byte-compiled by Emacs 30, into the user image that wasmacs mounts at =/home/user=.  The Try
+it button runs the README's =sh= block as written in wasmacs's BusyBox, where =emacs= hands its =--eval= forms to the
+running Emacs, and installing a package activates it, since the page has no network.  The page shows the summary,
+pictures and what to do after the Try it block.  A README needs:
+
+- a summary as the first paragraph,
+- =#+html:= lines for pictures, optional,
+- an =** Install= section with an =emacs-lisp= block,
+- a =** Try it= section with an =sh= block that runs =emacs= with =--eval=, and what to do next after it.
+
+** Build
+
+In the dev shell (=nix develop=, or direnv):
+
+#+begin_src sh
+bun install
+bun run build           # out/htdocs
+bun run serve           # http://localhost:8080
+bun run check-browser   # runs each Try it in headless Chrome, with screenshots in out/screenshots
+#+end_src
+
+=bun run build --source ..= takes the packages from the clones next to this one, as committed, instead of from GitHub.
+
+The packages on the page are =packages= in =scripts/home.ts=.  The wasmacs build is pinned in =scripts/wasmacs.ts=.
