@@ -33,7 +33,7 @@
 
 (defun toyboot4e-demo-setup ()
   "Make the packages of the image installable offline, and the look match the page."
-  (load-theme 'modus-vivendi-tinted t)
+  (load-theme 'modus-operandi t)
   (setq package-user-dir (locate-user-emacs-file "elpa"))
   (package-initialize t)
   (advice-add 'package-vc-install :override #'toyboot4e-demo--activate)

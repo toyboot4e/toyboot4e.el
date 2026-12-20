@@ -26,11 +26,11 @@ export async function fetchWasmacs(cache: string): Promise<string> {
   return docs;
 }
 
-// Colours of the terminal around Emacs, from modus-vivendi-tinted, the theme of toyboot4e-demo.el
+// Colours of the terminal around Emacs, from modus-operandi, the theme of toyboot4e-demo.el
 const terminalStyle =
-  "<style>:root{--vscode-terminal-background:#0d0e1c;--vscode-terminal-foreground:#ffffff;" +
-  "--vscode-terminalCursor-foreground:#ff66ff;--vscode-terminalCursor-background:#0d0e1c}" +
-  "body{background:#0d0e1c}</style>";
+  "<style>:root{--vscode-terminal-background:#ffffff;--vscode-terminal-foreground:#000000;" +
+  "--vscode-terminalCursor-foreground:#000000;--vscode-terminalCursor-background:#ffffff;" +
+  "--vscode-terminal-selectionBackground:#bdbdbd}body{background:#ffffff}</style>";
 
 // wasmacs takes no option for these, so the copy in `bundle` is patched: each edit must still apply
 const patches: { file: string; from: string; to: string }[] = [
