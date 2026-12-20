@@ -1,7 +1,14 @@
 // Seeds wasmacs's /home/user with the image that the build made from the packages' READMEs, and boots the editor in
 // the iframe, running a package's Try it when its button is pressed.
 
-type Package = { name: string; summary: string; media: string[]; after: string; url: string; requires: string[] };
+interface Package {
+  name: string;
+  summary: string;
+  media: string[];
+  after: string;
+  url: string;
+  requires: string[];
+}
 
 const app = "./wasmacs/app/xterm-atomics-pdump.html?embed=1&options=parent";
 
@@ -13,48 +20,66 @@ const notes: Record<string, string> = {
   evil: "Turns on Evil (Vim bindings)",
 };
 
-const byId = (id: string) => document.getElementById(id) as HTMLElement;
-const statusLine = byId("status");
-const title = byId("title");
-const frame = byId("emacs") as HTMLIFrameElement;
-const list = byId("packages");
+const bytesPerMb = 1_000_000;
+
+function element<T extends Element>(selector: string, type: new () => T, root: ParentNode = document): T {
+  const found = root.querySelector(selector);
+  if (!(found instanceof type)) {
+    throw new Error(`${selector} is no ${type.name}`);
+  }
+  return found;
+}
+
+const statusLine = element("#status", HTMLElement);
+const title = element("#title", HTMLElement);
+const frame = element("#emacs", HTMLIFrameElement);
+const list = element("#packages", HTMLElement);
 
 function seedHome(bytes: Uint8Array): Promise<void> {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open(idb.name, idb.version);
-    open.onupgradeneeded = () => {
-      if (!open.result.objectStoreNames.contains(idb.store)) open.result.createObjectStore(idb.store);
+    open.onupgradeneeded = (): void => {
+      if (!open.result.objectStoreNames.contains(idb.store)) {
+        open.result.createObjectStore(idb.store);
+      }
     };
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
+    open.onerror = (): void => reject(open.error);
+    open.onsuccess = (): void => {
       const db = open.result;
       const tx = db.transaction(idb.store, "readwrite");
       tx.objectStore(idb.store).put(bytes, idb.key);
-      tx.oncomplete = () => {
+      tx.oncomplete = (): void => {
         db.close();
         resolve();
       };
-      tx.onerror = () => reject(tx.error);
+      tx.onerror = (): void => reject(tx.error);
     };
   });
+}
+
+function mb(bytes: number): string {
+  return (bytes / bytesPerMb).toFixed(1);
 }
 
 // Fetches gzipped `url`, showing how much has come
 async function download(url: string, label: string): Promise<Uint8Array> {
   const res = await fetch(url);
-  if (!res.ok || !res.body) throw new Error(`${url}: ${res.status}`);
+  if (!(res.ok && res.body)) {
+    throw new Error(`${url}: ${res.status}`);
+  }
   const total = Number(res.headers.get("content-length")) || 0;
-  const mb = (n: number) => (n / 1e6).toFixed(1);
   let received = 0;
-  const progress = new TransformStream<Uint8Array, Uint8Array>({
-    transform(chunk, controller) {
+  const progress = new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+    transform(
+      chunk: Uint8Array<ArrayBuffer>,
+      controller: TransformStreamDefaultController<Uint8Array<ArrayBuffer>>,
+    ): void {
       received += chunk.length;
       statusLine.textContent = total ? `${label} ${mb(received)} / ${mb(total)} MB` : `${label} ${mb(received)} MB`;
       controller.enqueue(chunk);
     },
   });
-  const gunzip = new DecompressionStream("gzip") as unknown as TransformStream<Uint8Array, Uint8Array>;
-  const body = res.body.pipeThrough(progress).pipeThrough(gunzip);
+  const body = res.body.pipeThrough(progress).pipeThrough(new DecompressionStream("gzip"));
   return new Uint8Array(await new Response(body).arrayBuffer());
 }
 
@@ -62,14 +87,18 @@ async function download(url: string, label: string): Promise<Uint8Array> {
 let evals: string[] = [];
 
 addEventListener("message", (event) => {
-  if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+  if (event.origin !== location.origin || event.source !== frame.contentWindow) {
+    return;
+  }
   if (event.data?.type === "wasmacs:options-request") {
     frame.contentWindow?.postMessage({ type: "wasmacs:options", extraEvals: evals }, location.origin);
   }
 });
 
 frame.addEventListener("load", () => {
-  if (frame.src === "about:blank") return;
+  if (frame.src === "about:blank") {
+    return;
+  }
   statusLine.textContent = "";
   frame.focus();
 });
@@ -85,57 +114,94 @@ function blankFrame(): Promise<void> {
   });
 }
 
-// Every boot starts from the built image. The old editor is unloaded first, so that its last save of /home/user
-// cannot land after the seed.
-async function boot(form: string, name?: string) {
-  if (!image) return;
-  const mine = ++generation;
+function showBooting(name?: string): void {
   title.textContent = name ? `${name}: Try it` : "GNU Emacs";
   statusLine.textContent = "Booting Emacs…";
-  for (const li of list.children) li.classList.toggle("active", (li as HTMLElement).dataset.name === name);
-  await blankFrame();
-  if (mine !== generation) return;
-  await seedHome(image);
-  if (mine !== generation) return;
-  evals = ['(load "~/.emacs.d/lisp/toyboot4e-demo" nil t)', form];
-  frame.src = `${app}&t=${Date.now()}`;
+  for (const li of list.children) {
+    li.classList.toggle("active", li.getAttribute("data-name") === name);
+  }
 }
 
-function card(p: Package): HTMLLIElement {
+// Returns false if a later boot took over meanwhile
+async function isSeeded(seed: Uint8Array, mine: number): Promise<boolean> {
+  await blankFrame();
+  if (mine !== generation) {
+    return false;
+  }
+  await seedHome(seed);
+  return mine === generation;
+}
+
+// Every boot starts from the built image. The old editor is unloaded first, so that its last save of /home/user
+// cannot land after the seed.
+async function boot(form: string, name?: string): Promise<void> {
+  if (!image) {
+    return;
+  }
+  generation += 1;
+  const mine = generation;
+  showBooting(name);
+  if (await isSeeded(image, mine)) {
+    evals = ['(load "~/.emacs.d/lisp/toyboot4e-demo" nil t)', form];
+    frame.src = `${app}&t=${Date.now()}`;
+  }
+}
+
+function badge(requirement: string): HTMLSpanElement {
+  const span = document.createElement("span");
+  span.textContent = requirement;
+  if (requirement === "evil") {
+    span.className = "evil";
+  }
+  span.title = notes[requirement] ?? "";
+  return span;
+}
+
+function noteParagraph(note: string): HTMLParagraphElement {
+  const p = document.createElement("p");
+  p.className = "note";
+  p.textContent = note;
+  return p;
+}
+
+function fillNeeds(needs: HTMLElement, requirements: string[]): void {
+  if (requirements.length === 0) {
+    needs.remove();
+    return;
+  }
+  needs.append(...requirements.map(badge));
+  const noted = requirements.map((r) => notes[r]).filter((n): n is string => n !== undefined);
+  needs.after(...noted.map(noteParagraph));
+}
+
+function cardElement(p: Package): HTMLLIElement {
   const li = document.createElement("li");
-  li.dataset.name = p.name;
+  li.setAttribute("data-name", p.name);
   li.innerHTML = `
     <header><h3><a></a></h3><button type="button">Try it</button></header>
     <div class="needs"></div>
     <p class="summary">${p.summary}</p>
     ${p.media.join("")}
     <p class="next"><b>Then</b>: ${p.after}</p>`;
-  const link = li.querySelector("h3 a") as HTMLAnchorElement;
+  return li;
+}
+
+function card(p: Package): HTMLLIElement {
+  const li = cardElement(p);
+  const link = element("h3 a", HTMLAnchorElement, li);
   link.href = p.url;
   link.textContent = p.name;
-  const needs = li.querySelector(".needs") as HTMLElement;
-  for (const r of p.requires) {
-    const badge = document.createElement("span");
-    badge.textContent = r;
-    if (r === "evil") badge.className = "evil";
-    if (notes[r]) badge.title = notes[r];
-    needs.append(badge);
+  fillNeeds(element(".needs", HTMLElement, li), p.requires);
+  if (!p.after) {
+    li.querySelector(".next")?.remove();
   }
-  for (const r of p.requires.filter((r) => notes[r])) {
-    const note = document.createElement("p");
-    note.className = "note";
-    note.textContent = notes[r];
-    needs.after(note);
-  }
-  if (!p.requires.length) needs.remove();
-  if (!p.after) li.querySelector(".next")?.remove();
-  li.querySelector("button")?.addEventListener("click", () =>
+  element("button", HTMLButtonElement, li).addEventListener("click", () =>
     boot(`(toyboot4e-demo-try ${JSON.stringify(p.name)})`, p.name),
   );
   return li;
 }
 
-async function main() {
+async function main(): Promise<void> {
   const packages: Package[] = await (await fetch("./packages.json")).json();
   list.append(...packages.map(card));
   if (!crossOriginIsolated) {
