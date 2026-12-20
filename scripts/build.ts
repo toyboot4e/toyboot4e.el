@@ -7,9 +7,10 @@
 //
 // --source takes the packages from the NAME.el clones in DIR, as committed, instead of from GitHub.
 
-import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { gzipSync } from "node:zlib";
 import { buildHome } from "./home.ts";
 import { localizeMedia } from "./media.ts";
 import { orgToHtml } from "./readme.ts";
@@ -28,7 +29,8 @@ mkdirSync(htdocs, { recursive: true });
 cpSync(await fetchWasmacs(join(out, "cache")), join(htdocs, "wasmacs"), { recursive: true });
 patchWasmacs(join(htdocs, "wasmacs"));
 
-const demos = await buildHome(join(out, "home"), join(htdocs, "home.wasifs"), values.source && resolve(values.source));
+const demos = await buildHome(join(out, "home"), join(out, "home.wasifs"), values.source && resolve(values.source));
+writeFileSync(join(htdocs, "home.wasifs.gz"), gzipSync(readFileSync(join(out, "home.wasifs")), { level: 9 }));
 const packages = [];
 for (const r of demos) {
   packages.push({
@@ -46,5 +48,13 @@ const bundle = await Bun.build({ entrypoints: [join(site, "main.ts")], outdir: h
 if (!bundle.success) throw new AggregateError(bundle.logs, "bundling the page failed");
 cpSync(join(site, "index.html"), join(htdocs, "index.html"));
 cpSync(join(site, "style.css"), join(htdocs, "style.css"));
-cpSync(join(root, "node_modules/coi-serviceworker/coi-serviceworker.js"), join(htdocs, "coi-serviceworker.js"));
+cpSync(join(site, "_headers"), join(htdocs, "_headers"));
+
+// Cloudflare Pages takes up to 20,000 files of up to 25 MiB
+const files = readdirSync(htdocs, { recursive: true, encoding: "utf8" }).filter((f) =>
+  statSync(join(htdocs, f)).isFile(),
+);
+const large = files.filter((f) => statSync(join(htdocs, f)).size > 25 * 1024 * 1024);
+if (large.length) throw new Error(`over 25 MiB for Cloudflare Pages: ${large.join(", ")}`);
+if (files.length > 20000) throw new Error(`${files.length} files, over 20,000 for Cloudflare Pages`);
 console.error(`built ${htdocs}: ${demos.map((r) => r.name).join(", ")}`);

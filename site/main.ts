@@ -39,28 +39,23 @@ function seedHome(bytes: Uint8Array): Promise<void> {
   });
 }
 
+// Fetches gzipped `url`, showing how much has come
 async function download(url: string, label: string): Promise<Uint8Array> {
   const res = await fetch(url);
   if (!res.ok || !res.body) throw new Error(`${url}: ${res.status}`);
   const total = Number(res.headers.get("content-length")) || 0;
-  const chunks: Uint8Array[] = [];
+  const mb = (n: number) => (n / 1e6).toFixed(1);
   let received = 0;
-  const reader = res.body.getReader();
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    received += value.length;
-    const mb = (n: number) => (n / 1e6).toFixed(1);
-    statusLine.textContent = total ? `${label} ${mb(received)} / ${mb(total)} MB` : `${label} ${mb(received)} MB`;
-  }
-  const bytes = new Uint8Array(received);
-  let at = 0;
-  for (const c of chunks) {
-    bytes.set(c, at);
-    at += c.length;
-  }
-  return bytes;
+  const progress = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      received += chunk.length;
+      statusLine.textContent = total ? `${label} ${mb(received)} / ${mb(total)} MB` : `${label} ${mb(received)} MB`;
+      controller.enqueue(chunk);
+    },
+  });
+  const gunzip = new DecompressionStream("gzip") as unknown as TransformStream<Uint8Array, Uint8Array>;
+  const body = res.body.pipeThrough(progress).pipeThrough(gunzip);
+  return new Uint8Array(await new Response(body).arrayBuffer());
 }
 
 // The forms Emacs evaluates once it is up
@@ -147,7 +142,7 @@ async function main() {
     statusLine.textContent = "Reloading to enable SharedArrayBuffer…";
     return;
   }
-  image = await download("./home.wasifs", "Packages");
+  image = await download("./home.wasifs.gz", "Packages");
   await boot("(toyboot4e-demo-welcome)");
 }
 
