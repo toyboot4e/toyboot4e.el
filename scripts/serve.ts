@@ -12,6 +12,15 @@ import { join, normalize, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { $ } from "bun";
 
+interface Rule {
+  prefix: string;
+  headers: [string, string][];
+}
+
+const indented = /^\s/u;
+const trailingStar = /\*$/u;
+const notFound = 404;
+
 const { values } = parseArgs({
   options: {
     port: { type: "string", default: "8079" },
@@ -29,31 +38,40 @@ if (!values["no-build"]) {
 }
 
 // The rules of a _headers file: a path, where a trailing * matches anything, then its indented headers
-function parseHeaders(text: string): { prefix: string; headers: [string, string][] }[] {
-  const rules: { prefix: string; headers: [string, string][] }[] = [];
-  for (const line of text.split("\n")) {
-    if (!line.trim() || line.trim().startsWith("#")) continue;
-    if (!/^\s/.test(line)) rules.push({ prefix: line.trim().replace(/\*$/, ""), headers: [] });
-    else {
+function parseHeaders(text: string): Rule[] {
+  const rules: Rule[] = [];
+  const lines = text.split("\n").filter((l) => l.trim() && !l.trimStart().startsWith("#"));
+  for (const line of lines) {
+    if (indented.test(line)) {
       const at = line.indexOf(":");
       rules.at(-1)?.headers.push([line.slice(0, at).trim(), line.slice(at + 1).trim()]);
+    } else {
+      rules.push({ prefix: line.trim().replace(trailingStar, ""), headers: [] });
     }
   }
   return rules;
 }
 
-const rules = parseHeaders(readFileSync(join(htdocs, "_headers"), "utf8"));
+const rules: Rule[] = parseHeaders(readFileSync(join(htdocs, "_headers"), "utf8"));
 
-const server = Bun.serve({
-  port: Number(values.port),
-  async fetch(req) {
-    const path = normalize(decodeURIComponent(new URL(req.url).pathname));
-    const served = path.endsWith("/") ? `${path}index.html` : path;
-    const file = Bun.file(join(live.has(served) ? site : htdocs, served));
-    if (!(await file.exists())) return new Response("Not found", { status: 404 });
-    const headers = new Headers();
-    for (const rule of rules) if (path.startsWith(rule.prefix)) for (const [k, v] of rule.headers) headers.set(k, v);
-    return new Response(file, { headers });
-  },
-});
+function headersOf(path: string): Headers {
+  const headers = new Headers();
+  const matching = rules.filter((r) => path.startsWith(r.prefix)).flatMap((r) => r.headers);
+  for (const [name, value] of matching) {
+    headers.set(name, value);
+  }
+  return headers;
+}
+
+async function serve(req: Request): Promise<Response> {
+  const path = normalize(decodeURIComponent(new URL(req.url).pathname));
+  const served = path.endsWith("/") ? `${path}index.html` : path;
+  const file = Bun.file(join(live.has(served) ? site : htdocs, served));
+  if (!(await file.exists())) {
+    return new Response("Not found", { status: notFound });
+  }
+  return new Response(file, { headers: headersOf(path) });
+}
+
+const server: Bun.Server<undefined> = Bun.serve({ port: Number(values.port), fetch: serve });
 console.error(`serving ${htdocs} at ${server.url}`);
