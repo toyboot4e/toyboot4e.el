@@ -1,14 +1,16 @@
 name: Deploy to GitHub Pages
 
+# Disabled: it runs only when started by hand. To deploy on its own, add back
+#
+#   push:
+#     branches: [main]
+#   # The packages' READMEs change in their own repositories: rebuild daily, or when one of them dispatches
+#   # package-updated
+#   schedule:
+#     - cron: "17 3 * * *"
+#   repository_dispatch:
+#     types: [package-updated]
 on:
-  push:
-    branches: [main]
-  # The packages' READMEs change in their own repositories: rebuild daily, or when one of them dispatches
-  # package-updated
-  schedule:
-    - cron: "17 3 * * *"
-  repository_dispatch:
-    types: [package-updated]
   workflow_dispatch:
 
 permissions:
