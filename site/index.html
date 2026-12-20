@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>toyboot4e.el</title>
+    <script src="./coi-serviceworker.js"></script>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>toyboot4e.el</h1>
+      <span>Emacs packages to try in your browser, on GNU Emacs compiled to WebAssembly by
+        <a href="https://github.com/modeverv/wasmacs">wasmacs</a>.</span>
+      <a href="https://github.com/toyboot4e">GitHub</a>
+      <span id="status"></span>
+    </header>
+    <main>
+      <iframe id="emacs" title="Emacs"></iframe>
+      <aside id="packages"></aside>
+    </main>
+  </body>
+</html>
