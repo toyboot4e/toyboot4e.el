@@ -1,15 +1,29 @@
 #!/usr/bin/env bun
 
-// Serves out/htdocs as Cloudflare Pages does, with the headers of its _headers file.
+// Builds the site, then serves out/htdocs as Cloudflare Pages does, with the headers of its _headers file.
 //
-//   bun run serve [--port PORT]
+//   bun run serve [--port PORT] [--source DIR] [--no-build]
+//
+// --source goes to the build; --no-build serves the site as last built.
 
 import { readFileSync } from "node:fs";
 import { join, normalize, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { $ } from "bun";
 
-const { values } = parseArgs({ options: { port: { type: "string", default: "8079" } } });
+const { values } = parseArgs({
+  options: {
+    port: { type: "string", default: "8079" },
+    source: { type: "string" },
+    "no-build": { type: "boolean" },
+  },
+});
 const htdocs = resolve(import.meta.dir, "../out/htdocs");
+
+if (!values["no-build"]) {
+  const source = values.source ? ["--source", values.source] : [];
+  await $`bun ${join(import.meta.dir, "build.ts")} ${source}`;
+}
 
 // The rules of a _headers file: a path, where a trailing * matches anything, then its indented headers
 function parseHeaders(text: string): { prefix: string; headers: [string, string][] }[] {

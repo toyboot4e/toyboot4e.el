@@ -15,7 +15,9 @@ const shots = join(root, "out/screenshots");
 mkdirSync(shots, { recursive: true });
 
 const port = 8089;
-const server = Bun.spawn(["bun", join(import.meta.dir, "serve.ts"), "--port", String(port)], { stderr: "inherit" });
+const server = Bun.spawn(["bun", join(import.meta.dir, "serve.ts"), "--port", String(port), "--no-build"], {
+  stderr: "inherit",
+});
 
 const screen = async (page: Page) => {
   const frame = page.frameLocator("#emacs");

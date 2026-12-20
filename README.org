@@ -21,11 +21,12 @@ In the dev shell (=nix develop=, or direnv):
 #+begin_src sh
 bun install
 bun run build           # out/htdocs
-bun run serve           # http://localhost:8079
-bun run check-browser   # runs each Try it in headless Chrome, with screenshots in out/screenshots
+bun run serve           # builds, then serves http://localhost:8079
+bun run check-browser   # runs each Try it of the last build in headless Chrome, with screenshots in out/screenshots
 #+end_src
 
-=bun run build --source ..= takes the packages from the clones next to this one, as committed, instead of from GitHub.
+=bun run build --source ..= (or =bun run serve --source ..=) takes the packages from the clones next to this one, as
+committed, instead of from GitHub.  =bun run serve --no-build= serves the last build.
 
 The packages on the page are =packages= in =scripts/home.ts=.  The wasmacs build is pinned in =scripts/wasmacs.ts=,
 which also patches it: the terminal's font and colours, caching by commit, and its Lisp and dump served gzipped,
