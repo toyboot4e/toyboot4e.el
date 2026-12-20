@@ -14,7 +14,7 @@ name: Deploy to Cloudflare Pages
 # It needs the repository secrets CLOUDFLARE_API_TOKEN, with the permission Cloudflare Pages: Edit, and
 # CLOUDFLARE_ACCOUNT_ID.
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
 
 permissions:
   contents: read
