@@ -47,8 +47,8 @@ body > header {
 }
 h1 {
   margin: 0;
-  font: 800 clamp(32px, 4vw, 44px) / 1.05 var(--mono);
-  letter-spacing: -0.02em;
+  font: 700 clamp(30px, 3.6vw, 40px) / 1.05 var(--mono);
+  letter-spacing: -0.04em;
 }
 .intro p {
   margin: 6px 0 0;
