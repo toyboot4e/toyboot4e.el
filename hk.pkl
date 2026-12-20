@@ -16,7 +16,7 @@ local lint = new Mapping<String, Step> {
     check = "bun test"
   }
   ["byte_compile"] {
-    glob = "image/*.el"
+    glob = "home/*.el"
     check = "${HK_EMACS:-emacs} -Q --batch --eval '(setq byte-compile-error-on-warn t byte-compile-docstring-max-column 120)' --eval '(setq byte-compile-dest-file-function (lambda (_) (make-temp-file \"hk\" nil \".elc\")))' -f batch-byte-compile {{ files }}"
   }
 }
