@@ -1,6 +1,6 @@
 // The prebuilt GitHub Pages bundle of wasmacs (GNU Emacs on WebAssembly), at a pinned commit.
 
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { $ } from "bun";
 
@@ -24,4 +24,35 @@ export async function fetchWasmacs(cache: string): Promise<string> {
   await git`git fetch -q --depth 1 --filter=blob:none origin ${wasmacsCommit}`;
   await git`git checkout -q FETCH_HEAD`;
   return docs;
+}
+
+// Colours of the terminal around Emacs, from modus-vivendi-tinted, the theme of toyboot4e-demo.el
+const terminalStyle =
+  "<style>:root{--vscode-terminal-background:#0d0e1c;--vscode-terminal-foreground:#ffffff;" +
+  "--vscode-terminalCursor-foreground:#ff66ff;--vscode-terminalCursor-background:#0d0e1c}" +
+  "body{background:#0d0e1c}</style>";
+
+// wasmacs takes no option for these, so the copy in `bundle` is patched: each edit must still apply
+const patches: { file: string; from: string; to: string }[] = [
+  {
+    file: "app/src/xterm-emacs-terminal.js",
+    from: "export const DEFAULT_XTERM_FONT_SIZE = 20;",
+    to: "export const DEFAULT_XTERM_FONT_SIZE = 14;",
+  },
+  {
+    file: "app/src/xterm-emacs-terminal.js",
+    from: 'fontFamily: "monospace",',
+    to: 'fontFamily: "ui-monospace, Menlo, Consolas, \\"DejaVu Sans Mono\\", monospace",',
+  },
+  { file: wasmacsApp, from: "</head>", to: `${terminalStyle}</head>` },
+];
+
+export function patchWasmacs(bundle: string) {
+  for (const { file, from, to } of patches) {
+    const path = join(bundle, file);
+    const text = readFileSync(path, "utf8");
+    const count = text.split(from).length - 1;
+    if (count !== 1) throw new Error(`${file}: expected one ${JSON.stringify(from)}, found ${count}`);
+    writeFileSync(path, text.replace(from, to));
+  }
 }

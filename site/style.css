@@ -8,7 +8,7 @@
   --accent: light-dark(#6a3fc2, #b69cf0);
   --on-accent: light-dark(#ffffff, #160f20);
   --evil: light-dark(#b3261e, #ff8a80);
-  --term: #1b1b1b;
+  --term: #0d0e1c;
   --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 :root[data-theme="light"] {
@@ -96,7 +96,7 @@ main {
   gap: 12px;
   align-items: center;
   padding: 9px 14px;
-  background: #2a2431;
+  background: #1d2235;
   color: #d9d2e4;
   font: 500 13px var(--mono);
 }

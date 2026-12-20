@@ -13,7 +13,7 @@ import { parseArgs } from "node:util";
 import { buildHome } from "./home.ts";
 import { localizeMedia } from "./media.ts";
 import { orgToHtml } from "./readme.ts";
-import { fetchWasmacs } from "./wasmacs.ts";
+import { fetchWasmacs, patchWasmacs } from "./wasmacs.ts";
 
 const { values } = parseArgs({ options: { source: { type: "string" } } });
 
@@ -26,6 +26,7 @@ rmSync(htdocs, { recursive: true, force: true });
 mkdirSync(htdocs, { recursive: true });
 
 cpSync(await fetchWasmacs(join(out, "cache")), join(htdocs, "wasmacs"), { recursive: true });
+patchWasmacs(join(htdocs, "wasmacs"));
 
 const demos = await buildHome(join(out, "home"), join(htdocs, "home.wasifs"), values.source && resolve(values.source));
 const packages = [];

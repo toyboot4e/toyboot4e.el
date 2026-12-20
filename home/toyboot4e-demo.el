@@ -32,7 +32,8 @@
       (error "%s is not in the image" name))))
 
 (defun toyboot4e-demo-setup ()
-  "Make the packages of the image installable offline."
+  "Make the packages of the image installable offline, and the look match the page."
+  (load-theme 'modus-vivendi-tinted t)
   (setq package-user-dir (locate-user-emacs-file "elpa"))
   (package-initialize t)
   (advice-add 'package-vc-install :override #'toyboot4e-demo--activate)
@@ -62,6 +63,7 @@
 
 (defun toyboot4e-demo-welcome ()
   "Say what to do first."
+  (toyboot4e-demo-setup)
   (switch-to-buffer "*toyboot4e.el*")
   (insert "Pick a package and press its Try it button.\n\n"
           "It runs the Try it of the package's README here, in GNU Emacs compiled to WebAssembly.\n")
