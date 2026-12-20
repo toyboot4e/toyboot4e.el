@@ -1,5 +1,10 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": ["**", "!out", "!node_modules"]
   },
@@ -15,9 +20,66 @@
   },
   "linter": {
     "rules": {
-      "style": {
-        "noDescendingSpecificity": "off"
+      "a11y": "error",
+      "complexity": "error",
+      "correctness": "error",
+      "nursery": "error",
+      "performance": "error",
+      "security": "error",
+      "style": "error",
+      "suspicious": "error"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "off",
+            "noProcessGlobal": "off",
+            "noUndeclaredVariables": "off",
+            "useQwikValidLexicalScope": "off"
+          },
+          "nursery": {
+            "noBunModules": "off",
+            "noProcessExit": "off",
+            "noSyncMethods": "off",
+            "useConsistentFunctionStyle": {
+              "level": "error",
+              "options": {
+                "style": "declaration"
+              }
+            },
+            "useLayeredStyles": "off"
+          },
+          "security": {
+            "noSecrets": "off"
+          },
+          "style": {
+            "noDescendingSpecificity": "off",
+            "noHexColors": "off",
+            "noProcessEnv": "off",
+            "noTernary": "off",
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "conventions": [
+                  {
+                    "selector": {
+                      "kind": "objectLiteralProperty"
+                    },
+                    "formats": ["camelCase", "CONSTANT_CASE"]
+                  }
+                ]
+              }
+            }
+          },
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
       }
     }
-  }
+  ]
 }
