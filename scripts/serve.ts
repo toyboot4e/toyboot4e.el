@@ -7,7 +7,7 @@
 import { join, normalize, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-const { values } = parseArgs({ options: { port: { type: "string", default: "8080" } } });
+const { values } = parseArgs({ options: { port: { type: "string", default: "8079" } } });
 const htdocs = resolve(import.meta.dir, "../out/htdocs");
 
 const server = Bun.serve({

@@ -21,7 +21,7 @@ In the dev shell (=nix develop=, or direnv):
 #+begin_src sh
 bun install
 bun run build           # out/htdocs
-bun run serve           # http://localhost:8080
+bun run serve           # http://localhost:8079
 bun run check-browser   # runs each Try it in headless Chrome, with screenshots in out/screenshots
 #+end_src
 
