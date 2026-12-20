@@ -1,22 +1,19 @@
 * toyboot4e.el
 
-A page to try toyboot4e's Emacs packages in the browser, on GNU Emacs 30 compiled to WebAssembly by
-[[https://github.com/modeverv/wasmacs][wasmacs]], all on the visitor's machine.
+Playground of my Emacs Lisp packages with [[https://github.com/modeverv/wasmacs][wasmacs]].
 
-Each package's =README.org= is all the page knows of it.  The build installs the package as its Install section does,
-with =package-vc-install=, byte-compiled by Emacs 30, into the user image that wasmacs mounts at =/home/user=.  The Try
-it button runs the README's =sh= block as written in wasmacs's BusyBox, where =emacs= hands its =--eval= forms to the
-running Emacs, and installing a package activates it, since the page has no network.  The page shows the summary,
-pictures and what to do after the Try it block.  A README needs:
+** Listing packages
 
-- a summary as the first paragraph,
-- =#+html:= lines for pictures, optional,
-- an =** Install= section with an =emacs-lisp= block,
-- a =** Try it= section with an =sh= block that runs =emacs= with =--eval=, and what to do next after it.
+Use each package's =README.org=:
+
+- A summary as the first paragraph
+- (Optional) =#+html:= lines for pictures.
+- An =** Install= section with an =emacs-lisp= block.
+- A =** Try it= section with an =sh= block that runs =emacs= with =--eval=, and what to do next after it
 
 ** Build
 
-In the dev shell (=nix develop=, or direnv):
+In the dev shell:
 
 #+begin_src sh
 bun install
@@ -25,15 +22,17 @@ bun run serve           # builds, then serves http://localhost:8079
 bun run check-browser   # runs each Try it of the last build in headless Chrome, with screenshots in out/screenshots
 #+end_src
 
-=bun run build --source ..= (or =bun run serve --source ..=) takes the packages from the clones next to this one, as
-committed, instead of from GitHub.  =bun run serve --no-build= serves the last build.
+=bun run build --source <path>= (or =bun run serve --source ..=) takes the packages from a local path instead.
 
-The packages on the page are =packages= in =scripts/home.ts=.  The wasmacs build is pinned in =scripts/wasmacs.ts=,
-which also patches it: the terminal's font and colours, caching by commit, and its Lisp and dump served gzipped,
-since Cloudflare Pages compresses no binary files.
+** Updates
+
+- =scripts/home.ts= has the package list.
+- =scripts/wasmacs.ts= pins =wasmacs= to one commit. After fetchin the build, the script patches it:
+  - The terminal's font and colours, caching by commit.
+  - The Lisp and dump served gzipped, since Cloudflare Pages compresses no binary files.
 
 ** Deploy
 
-=.github/workflows/deploy.yml= builds the site and deploys it to Cloudflare Pages, as the project =toyboot4e-el=.  It
-runs only when started by hand (=gh workflow run deploy.yml=), and needs the repository secrets
-=CLOUDFLARE_API_TOKEN= and =CLOUDFLARE_ACCOUNT_ID=.
+[[=.github/workflows/deploy.yml=]] builds the site and deploys it to Cloudflare Pages, as the project =toyboot4e-el=. It's
+for manual operation (=gh workflow run deploy.yml=) and requires the repository secrets (=CLOUDFLARE_API_TOKEN= and
+=CLOUDFLARE_ACCOUNT_ID=).
