@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "bun scripts/build.ts",
-    "serve": "bun scripts/serve.ts"
+    "serve": "bun scripts/serve.ts",
+    "check-browser": "bun scripts/check-browser.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.5.0",
