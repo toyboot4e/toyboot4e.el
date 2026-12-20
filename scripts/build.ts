@@ -27,18 +27,15 @@ mkdirSync(htdocs, { recursive: true });
 
 cpSync(await fetchWasmacs(join(out, "cache")), join(htdocs, "wasmacs"), { recursive: true });
 
-const readmes = await buildHome(
-  join(out, "home"),
-  join(htdocs, "home.wasifs"),
-  values.source && resolve(values.source),
-);
+const demos = await buildHome(join(out, "home"), join(htdocs, "home.wasifs"), values.source && resolve(values.source));
 const packages = [];
-for (const r of readmes) {
+for (const r of demos) {
   packages.push({
     name: r.name,
     summary: orgToHtml(r.summary),
     media: await Promise.all(r.media.map((html) => localizeMedia(html, join(htdocs, "media"), "./media/"))),
     after: orgToHtml(r.tryIt.after),
+    requires: r.requires,
     url: `https://github.com/toyboot4e/${r.name}.el`,
   });
 }
@@ -49,4 +46,4 @@ if (!bundle.success) throw new AggregateError(bundle.logs, "bundling the page fa
 cpSync(join(site, "index.html"), join(htdocs, "index.html"));
 cpSync(join(site, "style.css"), join(htdocs, "style.css"));
 cpSync(join(root, "node_modules/coi-serviceworker/coi-serviceworker.js"), join(htdocs, "coi-serviceworker.js"));
-console.error(`built ${htdocs}: ${readmes.map((r) => r.name).join(", ")}`);
+console.error(`built ${htdocs}: ${demos.map((r) => r.name).join(", ")}`);

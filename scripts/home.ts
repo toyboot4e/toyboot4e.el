@@ -21,6 +21,17 @@ function env(name: string): string {
 const git = (cwd: string, config = "/dev/null") =>
   $.cwd(cwd).env({ ...process.env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: "1" });
 
+export type Demo = Readme & { requires: string[] };
+
+// The packages that a package needs to run its Try it: those of its Package-Requires header but Emacs, and those that
+// the Try it block installs
+export function requires(source: string, tryBlock: string): string[] {
+  const header = source.match(/^;+\s*Package-Requires:\s*(.*)$/m)?.[1] ?? "";
+  const deps = [...header.matchAll(/\(([\w.+-]+)\s+"[^"]*"\)/g)].map((m) => m[1]);
+  const installed = [...tryBlock.matchAll(/\(package-install\s+'([\w.+-]+)\)/g)].map((m) => m[1]);
+  return [...new Set([...deps, ...installed])].filter((d) => d !== "emacs");
+}
+
 export function checkTryIt(readme: Readme) {
   if (!/(^|\s)emacs\s[^\n]*--eval\b/.test(readme.tryIt.block.replace(/\\\n/g, " "))) {
     throw new Error(`${readme.name}: its Try it block runs no emacs with --eval`);
@@ -69,9 +80,9 @@ async function demoRepo(dir: string) {
   await sh`git switch -q main`;
 }
 
-// Writes the user image to `image` and returns the READMEs. `source` is a directory of NAME.el clones whose
+// Writes the user image to `image` and returns what the page shows of each package. `source` is a directory of NAME.el clones whose
 // committed state is taken instead of GitHub.
-export async function buildHome(workDir: string, imagePath: string, source?: string): Promise<Readme[]> {
+export async function buildHome(workDir: string, imagePath: string, source?: string): Promise<Demo[]> {
   const work = resolve(workDir);
   const image = resolve(imagePath);
   rmSync(work, { recursive: true, force: true });
@@ -84,7 +95,7 @@ export async function buildHome(workDir: string, imagePath: string, source?: str
   // package-vc-install fetches from the clones, so that the image has the state the READMEs were read from
   const gitconfig = join(work, "gitconfig");
   writeFileSync(gitconfig, "");
-  const readmes: Readme[] = [];
+  const demos: Demo[] = [];
   for (const name of packages) {
     const checkout = join(src, `${name}.el`);
     await git(
@@ -93,7 +104,8 @@ export async function buildHome(workDir: string, imagePath: string, source?: str
     await git(work, gitconfig)`git config --global ${`url.${checkout}.insteadOf`} ${github(name)}`;
     const readme = parseReadme(readFileSync(join(checkout, "README.org"), "utf8"));
     checkTryIt(readme);
-    readmes.push(readme);
+    const el = readFileSync(join(checkout, `${name}.el`), "utf8");
+    demos.push({ ...readme, requires: requires(el, readme.tryIt.block) });
     writeFileSync(join(home, ".toyboot4e", `${name}.sh`), `${readme.tryIt.block}\n`);
   }
 
@@ -116,5 +128,5 @@ export async function buildHome(workDir: string, imagePath: string, source?: str
   );
 
   await $`${env("GNU_TAR")} --format=gnu --sort=name --owner=1000 --group=1000 --numeric-owner --mtime=@0 -C ${join(work, "root")} -cf ${image} home/user`;
-  return readmes;
+  return demos;
 }
