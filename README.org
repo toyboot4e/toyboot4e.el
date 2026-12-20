@@ -27,4 +27,12 @@ bun run check-browser   # runs each Try it in headless Chrome, with screenshots 
 
 =bun run build --source ..= takes the packages from the clones next to this one, as committed, instead of from GitHub.
 
-The packages on the page are =packages= in =scripts/home.ts=.  The wasmacs build is pinned in =scripts/wasmacs.ts=.
+The packages on the page are =packages= in =scripts/home.ts=.  The wasmacs build is pinned in =scripts/wasmacs.ts=,
+which also patches it: the terminal's font and colours, caching by commit, and its Lisp and dump served gzipped,
+since Cloudflare Pages compresses no binary files.
+
+** Deploy
+
+=.github/workflows/deploy.yml= builds the site and deploys it to Cloudflare Pages, as the project =toyboot4e-el=.  It
+runs only when started by hand (=gh workflow run deploy.yml=), and needs the repository secrets
+=CLOUDFLARE_API_TOKEN= and =CLOUDFLARE_ACCOUNT_ID=.

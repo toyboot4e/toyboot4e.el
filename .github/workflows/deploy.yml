@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy to Cloudflare Pages
 
 # Disabled: it runs only when started by hand. To deploy on its own, add back
 #
@@ -10,20 +10,21 @@ name: Deploy to GitHub Pages
 #     - cron: "17 3 * * *"
 #   repository_dispatch:
 #     types: [package-updated]
+#
+# It needs the repository secrets CLOUDFLARE_API_TOKEN, with the permission Cloudflare Pages: Edit, and
+# CLOUDFLARE_ACCOUNT_ID.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,17 +35,8 @@ jobs:
           key: wasmacs-${{ hashFiles('scripts/wasmacs.ts') }}
       - run: nix develop -c bun install --frozen-lockfile
       - run: nix develop -c bun run build
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: cloudflare/wrangler-action@v4
         with:
-          path: out/htdocs
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v5
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out/htdocs --project-name=toyboot4e-el --branch=main
