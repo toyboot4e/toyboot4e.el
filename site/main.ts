@@ -1,15 +1,23 @@
 // Seeds wasmacs's /home/user with the image that the build made from the packages' READMEs, and boots the editor in
 // the iframe, running a package's Try it when its button is pressed.
 
-type Package = { name: string; summary: string; media: string[]; after: string; url: string };
+type Package = { name: string; summary: string; media: string[]; after: string; url: string; requires: string[] };
 
 const app = "./wasmacs/app/xterm-atomics-pdump.html?embed=1&options=parent";
 
 // Where wasmacs's worker reads /home/user from, in wasmacs/app/src/emacs-atomics-pdump-worker.js
 const idb = { name: "wasmacs-wasifs", version: 2, store: "snapshots", key: "wasmacs:user-filesystem.wasifs:v1" };
 
-const statusLine = document.getElementById("status") as HTMLElement;
-const frame = document.getElementById("emacs") as HTMLIFrameElement;
+// What a requirement changes in the Emacs of a Try it
+const notes: Record<string, string> = {
+  evil: "Turns on Evil: Vim's keys, in Normal state to start with.",
+};
+
+const byId = (id: string) => document.getElementById(id) as HTMLElement;
+const statusLine = byId("status");
+const title = byId("title");
+const frame = byId("emacs") as HTMLIFrameElement;
+const list = byId("packages");
 
 function seedHome(bytes: Uint8Array): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -31,6 +39,30 @@ function seedHome(bytes: Uint8Array): Promise<void> {
   });
 }
 
+async function download(url: string, label: string): Promise<Uint8Array> {
+  const res = await fetch(url);
+  if (!res.ok || !res.body) throw new Error(`${url}: ${res.status}`);
+  const total = Number(res.headers.get("content-length")) || 0;
+  const chunks: Uint8Array[] = [];
+  let received = 0;
+  const reader = res.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.length;
+    const mb = (n: number) => (n / 1e6).toFixed(1);
+    statusLine.textContent = total ? `${label} ${mb(received)} / ${mb(total)} MB` : `${label} ${mb(received)} MB`;
+  }
+  const bytes = new Uint8Array(received);
+  let at = 0;
+  for (const c of chunks) {
+    bytes.set(c, at);
+    at += c.length;
+  }
+  return bytes;
+}
+
 // The forms Emacs evaluates once it is up
 let evals: string[] = [];
 
@@ -41,38 +73,82 @@ addEventListener("message", (event) => {
   }
 });
 
-function boot(form: string) {
-  evals = ['(load "~/.emacs.d/lisp/toyboot4e-demo" nil t)', form];
-  frame.src = `${app}&t=${Date.now()}`;
+frame.addEventListener("load", () => {
+  if (frame.src === "about:blank") return;
+  statusLine.textContent = "";
   frame.focus();
+});
+
+// The image the build made; wasmacs saves /home/user over it whenever Emacs changes a file
+let image: Uint8Array | undefined;
+let generation = 0;
+
+function blankFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    frame.addEventListener("load", () => resolve(), { once: true });
+    frame.src = "about:blank";
+  });
 }
 
-async function listPackages() {
-  const packages: Package[] = await (await fetch("./packages.json")).json();
-  const list = document.getElementById("packages") as HTMLElement;
-  for (const p of packages) {
-    const item = document.createElement("article");
-    item.innerHTML = `<h2><a href="${p.url}">${p.name}</a></h2><p>${p.summary}</p>${p.media.join("")}<p>${p.after}</p>`;
-    const button = document.createElement("button");
-    button.textContent = "Try it";
-    button.title = "Restarts Emacs and runs the Try it of the README";
-    button.addEventListener("click", () => boot(`(toyboot4e-demo-try ${JSON.stringify(p.name)})`));
-    item.querySelector("h2")?.append(button);
-    list.append(item);
+// Every boot starts from the built image. The old editor is unloaded first, so that its last save of /home/user
+// cannot land after the seed.
+async function boot(form: string, name?: string) {
+  if (!image) return;
+  const mine = ++generation;
+  title.textContent = name ? `${name}: Try it` : "GNU Emacs";
+  statusLine.textContent = "Booting Emacs…";
+  for (const li of list.children) li.classList.toggle("active", (li as HTMLElement).dataset.name === name);
+  await blankFrame();
+  if (mine !== generation) return;
+  await seedHome(image);
+  if (mine !== generation) return;
+  evals = ['(load "~/.emacs.d/lisp/toyboot4e-demo" nil t)', form];
+  frame.src = `${app}&t=${Date.now()}`;
+}
+
+function card(p: Package): HTMLLIElement {
+  const li = document.createElement("li");
+  li.dataset.name = p.name;
+  li.innerHTML = `
+    <header><h3><a></a></h3><button type="button">Try it</button></header>
+    <div class="needs"></div>
+    <p class="summary">${p.summary}</p>
+    ${p.media.join("")}
+    <p class="next"><b>Then</b>: ${p.after}</p>`;
+  const link = li.querySelector("h3 a") as HTMLAnchorElement;
+  link.href = p.url;
+  link.textContent = p.name;
+  const needs = li.querySelector(".needs") as HTMLElement;
+  for (const r of p.requires) {
+    const badge = document.createElement("span");
+    badge.textContent = r;
+    if (r === "evil") badge.className = "evil";
+    if (notes[r]) badge.title = notes[r];
+    needs.append(badge);
   }
+  for (const r of p.requires.filter((r) => notes[r])) {
+    const note = document.createElement("p");
+    note.className = "note";
+    note.textContent = notes[r];
+    needs.after(note);
+  }
+  if (!p.requires.length) needs.remove();
+  if (!p.after) li.querySelector(".next")?.remove();
+  li.querySelector("button")?.addEventListener("click", () =>
+    boot(`(toyboot4e-demo-try ${JSON.stringify(p.name)})`, p.name),
+  );
+  return li;
 }
 
 async function main() {
-  listPackages();
+  const packages: Package[] = await (await fetch("./packages.json")).json();
+  list.append(...packages.map(card));
   if (!crossOriginIsolated) {
     statusLine.textContent = "Reloading to enable SharedArrayBuffer…";
     return;
   }
-  statusLine.textContent = "Loading the packages…";
-  const image = new Uint8Array(await (await fetch("./home.wasifs")).arrayBuffer());
-  await seedHome(image);
-  statusLine.textContent = "";
-  boot("(toyboot4e-demo-welcome)");
+  image = await download("./home.wasifs", "Packages");
+  await boot("(toyboot4e-demo-welcome)");
 }
 
 main();

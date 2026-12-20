@@ -63,7 +63,7 @@
 (defun toyboot4e-demo-welcome ()
   "Say what to do first."
   (switch-to-buffer "*toyboot4e.el*")
-  (insert "Pick a package on the right and press its Try it button.\n\n"
+  (insert "Pick a package and press its Try it button.\n\n"
           "It runs the Try it of the package's README here, in GNU Emacs compiled to WebAssembly.\n")
   (goto-char (point-min))
   (special-mode))
