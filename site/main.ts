@@ -10,7 +10,7 @@ const idb = { name: "wasmacs-wasifs", version: 2, store: "snapshots", key: "wasm
 
 // What a requirement changes in the Emacs of a Try it
 const notes: Record<string, string> = {
-  evil: "Turns on Evil: Vim's keys, in Normal state to start with.",
+  evil: "Turns on Evil (Vim bindings)",
 };
 
 const byId = (id: string) => document.getElementById(id) as HTMLElement;
