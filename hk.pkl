@@ -1,0 +1,38 @@
+amends "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.0.1/hk@2.0.1#/Builtins.pkl"
+
+local lint = new Mapping<String, Step> {
+  ["biome"] {
+    glob = List("**/*.ts", "**/*.json", "**/*.html", "**/*.css")
+    check = "biome check --no-errors-on-unmatched {{ files }}"
+    fix = "biome check --write --no-errors-on-unmatched {{ files }}"
+  }
+  ["tsc"] {
+    glob = "**/*.ts"
+    check = "bun x tsc --noEmit"
+  }
+  ["test"] {
+    glob = "**/*.ts"
+    check = "bun test"
+  }
+  ["byte_compile"] {
+    glob = "image/*.el"
+    check = "${HK_EMACS:-emacs} -Q --batch --eval '(setq byte-compile-error-on-warn t byte-compile-docstring-max-column 120)' --eval '(setq byte-compile-dest-file-function (lambda (_) (make-temp-file \"hk\" nil \".elc\")))' -f batch-byte-compile {{ files }}"
+  }
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = lint
+  }
+  ["check"] {
+    steps = lint
+  }
+  ["commit-msg"] {
+    steps {
+      ["conventional_commit"] = Builtins.check_conventional_commit
+    }
+  }
+}
