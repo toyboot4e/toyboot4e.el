@@ -58,7 +58,7 @@ try {
   await page.goto(`http://localhost:${port}/`);
   await waitFor(page, /Pick a package/, 120);
   console.error(`welcome after ${Math.round((Date.now() - t0) / 1000)}s`);
-  const names = await page.locator("#packages h2 a").allInnerTexts();
+  const names = await page.locator("#packages h3 a").allInnerTexts();
   for (const [i, name] of names.entries()) {
     const t1 = Date.now();
     await page.locator("#packages button").nth(i).click();
@@ -66,7 +66,8 @@ try {
       await waitFor(page, expected[name] ?? /-UU/, 120);
       const action = actions[name];
       if (action) {
-        await page.frameLocator("#emacs").locator(".xterm").click();
+        // A click would also move point, as Emacs has the mouse
+        await page.frameLocator("#emacs").locator(".xterm-helper-textarea").focus();
         for (const key of action.keys) await page.keyboard.press(key);
         await waitFor(page, action.shows, 60);
       }
