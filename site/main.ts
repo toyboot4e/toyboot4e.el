@@ -6,6 +6,8 @@ interface Package {
   summary: string;
   media: string[];
   after: string;
+  // Why it has no Try it
+  obstacle?: string;
   url: string;
   requires: string[];
 }
@@ -186,18 +188,27 @@ function cardElement(p: Package): HTMLLIElement {
   return li;
 }
 
+function wireTryIt(li: HTMLLIElement, p: Package): void {
+  const button = element("button", HTMLButtonElement, li);
+  const next = element(".next", HTMLElement, li);
+  if (p.obstacle) {
+    button.remove();
+    next.textContent = p.obstacle;
+    return;
+  }
+  if (!p.after) {
+    next.remove();
+  }
+  button.addEventListener("click", () => boot(`(toyboot4e-demo-try ${JSON.stringify(p.name)})`, p.name));
+}
+
 function card(p: Package): HTMLLIElement {
   const li = cardElement(p);
   const link = element("h3 a", HTMLAnchorElement, li);
   link.href = p.url;
   link.textContent = p.name;
   fillNeeds(element(".needs", HTMLElement, li), p.requires);
-  if (!p.after) {
-    li.querySelector(".next")?.remove();
-  }
-  element("button", HTMLButtonElement, li).addEventListener("click", () =>
-    boot(`(toyboot4e-demo-try ${JSON.stringify(p.name)})`, p.name),
-  );
+  wireTryIt(li, p);
   return li;
 }
 

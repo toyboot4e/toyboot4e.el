@@ -14,7 +14,7 @@ import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 import { buildHome, type Demo } from "./home.ts";
 import { localizeMedia } from "./media.ts";
-import { github } from "./packages.ts";
+import { github, obstacle } from "./packages.ts";
 import { orgToHtml } from "./readme.ts";
 import { fetchWasmacs, patchWasmacs } from "./wasmacs.ts";
 
@@ -24,6 +24,8 @@ interface Package {
   summary: string;
   media: string[];
   after: string;
+  // Why the page has no Try it for it
+  obstacle?: string | undefined;
   requires: string[];
   url: string;
 }
@@ -57,6 +59,7 @@ const packages: Package[] = await Promise.all(
     summary: orgToHtml(r.summary),
     media: await Promise.all(r.media.map((html) => localizeMedia(html, join(htdocs, "media"), "./media/"))),
     after: orgToHtml(r.tryIt.after),
+    obstacle: obstacle(r.name),
     requires: r.requires,
     url: github(r.name),
   })),

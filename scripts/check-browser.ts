@@ -99,7 +99,7 @@ async function isEveryTryItOk(page: Page): Promise<boolean> {
   await page.goto(`http://localhost:${port}/`);
   await waitFor(page, welcome, bootSeconds);
   console.error(`welcome after ${seconds(start)}s`);
-  const names = await page.locator("#packages h3 a").allInnerTexts();
+  const names = await page.locator("#packages li:has(button) h3 a").allInnerTexts();
   let isOk = true;
   for (const name of names) {
     // biome-ignore lint/performance/noAwaitInLoops: the packages share one Emacs

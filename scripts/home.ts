@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { $ } from "bun";
 import { group } from "./match.ts";
-import { github, readLock } from "./packages.ts";
+import { github, obstacle, readLock } from "./packages.ts";
 import { parseReadme, type Readme } from "./readme.ts";
 
 type Step = { commit: string } | { branch: string } | { switch: string } | { merge: string } | { delete: string };
@@ -123,9 +123,11 @@ async function clonePackage(
   const insteadOf = `url.${checkout}.insteadOf`;
   await git(work, join(work, "gitconfig"))`git config --global ${insteadOf} ${github(name)}`;
   const readme = parseReadme(readFileSync(join(checkout, "README.org"), "utf8"));
-  checkTryIt(readme);
   const el = readFileSync(join(checkout, `${name}.el`), "utf8");
-  writeFileSync(join(home, ".toyboot4e", `${name}.sh`), `${readme.tryIt.block}\n`);
+  if (obstacle(name) === undefined) {
+    checkTryIt(readme);
+    writeFileSync(join(home, ".toyboot4e", `${name}.sh`), `${readme.tryIt.block}\n`);
+  }
   return { ...readme, requires: requires(el, readme.tryIt.block) };
 }
 
@@ -146,7 +148,8 @@ async function installPackages(packages: string[], work: string, home: string): 
   const emacs = env("WASMACS_EMACS");
   const install = join(import.meta.dir, "../home/install.el");
   const elpa = join(home, ".emacs.d/elpa");
-  await $`${emacs} --batch -l ${install} ${elpa} ${packages.map(github)}`.env(gitEnv(join(work, "gitconfig")));
+  const urls = packages.filter((name) => obstacle(name) === undefined).map(github);
+  await $`${emacs} --batch -l ${install} ${elpa} ${urls}`.env(gitEnv(join(work, "gitconfig")));
   const demo = join(home, ".emacs.d/lisp/toyboot4e-demo.el");
   mkdirSync(dirname(demo), { recursive: true });
   cpSync(join(import.meta.dir, "../home/toyboot4e-demo.el"), demo);
