@@ -5,7 +5,8 @@
 //
 //   bun run build [--source DIR]
 //
-// --source takes the packages from the NAME.el clones in DIR, as committed, instead of from GitHub.
+// --source takes the packages from the NAME.el clones in DIR, as committed, instead of at the commits of
+// packages.lock.json.
 
 import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -13,6 +14,7 @@ import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 import { buildHome, type Demo } from "./home.ts";
 import { localizeMedia } from "./media.ts";
+import { github } from "./packages.ts";
 import { orgToHtml } from "./readme.ts";
 import { fetchWasmacs, patchWasmacs } from "./wasmacs.ts";
 
@@ -56,7 +58,7 @@ const packages: Package[] = await Promise.all(
     media: await Promise.all(r.media.map((html) => localizeMedia(html, join(htdocs, "media"), "./media/"))),
     after: orgToHtml(r.tryIt.after),
     requires: r.requires,
-    url: `https://github.com/toyboot4e/${r.name}.el`,
+    url: github(r.name),
   })),
 );
 writeFileSync(join(htdocs, "packages.json"), JSON.stringify(packages));

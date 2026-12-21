@@ -3,8 +3,10 @@
 
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { $ } from "bun";
 import { group } from "./match.ts";
+import { github, readLock } from "./packages.ts";
 import { parseReadme, type Readme } from "./readme.ts";
 
 type Step = { commit: string } | { branch: string } | { switch: string } | { merge: string } | { delete: string };
@@ -40,10 +42,6 @@ const history: Step[] = [
   { commit: "Draft the manual" },
   { switch: "main" },
 ];
-
-function github(name: string): string {
-  return `https://github.com/toyboot4e/${name}.el`;
-}
 
 function env(name: string): string {
   const value = process.env[name];
@@ -100,17 +98,28 @@ async function demoRepo(dir: string): Promise<void> {
   }
 }
 
-function origin(name: string, source?: string): string {
-  if (!source) {
-    return github(name);
+// The package at `commit`, or as committed in its clone under `source`
+async function checkOut(name: string, commit: string, checkout: string, source?: string): Promise<void> {
+  if (source) {
+    const clone = pathToFileURL(join(source, `${name}.el`)).href;
+    await git(dirname(checkout))`git clone -q --depth 1 ${clone} ${checkout}`;
+    return;
   }
-  const clone = join(source, `${name}.el`);
-  return `file://${clone}`;
+  mkdirSync(checkout);
+  const sh = git(checkout);
+  await sh`git init -q -b main`;
+  await sh`git fetch -q --depth 1 ${github(name)} ${commit}`;
+  await sh`git reset -q --hard FETCH_HEAD`;
 }
 
-async function clonePackage(name: string, work: string, home: string, source?: string): Promise<Demo> {
+async function clonePackage(
+  [name, commit]: [string, string],
+  work: string,
+  home: string,
+  source?: string,
+): Promise<Demo> {
   const checkout = join(work, "src", `${name}.el`);
-  await git(work)`git clone -q --depth 1 ${origin(name, source)} ${checkout}`;
+  await checkOut(name, commit, checkout, source);
   const insteadOf = `url.${checkout}.insteadOf`;
   await git(work, join(work, "gitconfig"))`git config --global ${insteadOf} ${github(name)}`;
   const readme = parseReadme(readFileSync(join(checkout, "README.org"), "utf8"));
@@ -121,19 +130,19 @@ async function clonePackage(name: string, work: string, home: string, source?: s
 }
 
 // package-vc-install fetches from the clones, so that the image has the state the READMEs were read from
-async function clonePackages(work: string, home: string, source?: string): Promise<Demo[]> {
+async function clonePackages(lock: Map<string, string>, work: string, home: string, source?: string): Promise<Demo[]> {
   mkdirSync(join(work, "src"), { recursive: true });
   mkdirSync(join(home, ".toyboot4e"), { recursive: true });
   writeFileSync(join(work, "gitconfig"), "");
   const demos: Demo[] = [];
-  for (const name of packages) {
+  for (const pin of lock) {
     // biome-ignore lint/performance/noAwaitInLoops: the clones write to one git config file
-    demos.push(await clonePackage(name, work, home, source));
+    demos.push(await clonePackage(pin, work, home, source));
   }
   return demos;
 }
 
-async function installPackages(work: string, home: string): Promise<void> {
+async function installPackages(packages: string[], work: string, home: string): Promise<void> {
   const emacs = env("WASMACS_EMACS");
   const install = join(import.meta.dir, "../home/install.el");
   const elpa = join(home, ".emacs.d/elpa");
@@ -154,9 +163,6 @@ async function setUpGit(home: string): Promise<void> {
   );
 }
 
-// The packages whose Try it works without network
-export const packages: string[] = ["evil-block-ghost", "magit-log-lanes", "magit-hook-output", "markdown-appear"];
-
 export type Demo = Readme & { requires: string[] };
 
 // The packages that a package needs to run its Try it: those of its Package-Requires header but Emacs, and those that
@@ -175,13 +181,14 @@ export function checkTryIt(readme: Readme): void {
 }
 
 // Writes the user image to `imagePath` and returns what the page shows of each package. `source` is a directory of
-// NAME.el clones whose committed state is taken instead of GitHub.
+// NAME.el clones whose committed state is taken instead of the commits of packages.lock.json.
 export async function buildHome(workDir: string, imagePath: string, source?: string): Promise<Demo[]> {
   const work = resolve(workDir);
   const home = join(work, "root/home/user");
   rmSync(work, { recursive: true, force: true });
-  const demos = await clonePackages(work, home, source);
-  await installPackages(work, home);
+  const lock = readLock();
+  const demos = await clonePackages(lock, work, home, source);
+  await installPackages([...lock.keys()], work, home);
   await setUpGit(home);
   const tar = env("GNU_TAR");
   await $`${tar} --format=gnu --sort=name --owner=1000 --group=1000 --numeric-owner --mtime=@0 -C ${join(work, "root")} -cf ${resolve(imagePath)} home/user`;

@@ -11,6 +11,7 @@
   ],
   "scripts": {
     "build": "bun scripts/build.ts",
+    "lock": "bun scripts/lock.ts",
     "serve": "bun scripts/serve.ts",
     "check-browser": "bun scripts/check-browser.ts"
   },

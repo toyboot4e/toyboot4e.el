@@ -26,7 +26,8 @@ bun run check-browser   # runs each Try it of the last build in headless Chrome,
 
 ** Updates
 
-- =scripts/home.ts= has the package list.
+- =packages.lock.json= lists the packages, each pinned to a commit. =bun run lock= moves them all to the latest commit,
+  and =bun run lock NAME= moves or adds one.
 - =scripts/wasmacs.ts= pins =wasmacs= to one commit. After fetchin the build, the script patches it:
   - The terminal's font and colours, caching by commit.
   - The Lisp and dump served gzipped, since Cloudflare Pages compresses no binary files.
