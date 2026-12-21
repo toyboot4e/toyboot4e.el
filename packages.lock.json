@@ -2,5 +2,7 @@
   "evil-block-ghost": "75e73788c0e39c4ed9198bed84c6f541e74e130f",
   "magit-log-lanes": "0929e4cae19b4edaad039e4d886e1391f0fe78c7",
   "magit-hook-output": "8b1763c6e56967c8fb9cfeba92024273141b842e",
-  "markdown-appear": "e863f6853a1ae63a3eb7e81c3fec3ea1453c0068"
+  "markdown-appear": "e863f6853a1ae63a3eb7e81c3fec3ea1453c0068",
+  "mermaid-inline": "2cc0a96b363a9c4b5f93a2e4f9c1bfcc5ba7bad0",
+  "forge-guard": "d9bfe33b9f1132a3dbe092e29616d598e9f0c118"
 }
