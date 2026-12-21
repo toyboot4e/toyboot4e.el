@@ -1,13 +1,5 @@
 name: Deploy to Cloudflare Pages
 
-# The packages' READMEs change in their own repositories. To rebuild daily, or when one of them dispatches
-# package-updated, add
-#
-#   schedule:
-#     - cron: "17 3 * * *"
-#   repository_dispatch:
-#     types: [package-updated]
-#
 # It needs the repository secrets CLOUDFLARE_API_TOKEN, with the permission Cloudflare Pages: Edit, and
 # CLOUDFLARE_ACCOUNT_ID.
 on:
