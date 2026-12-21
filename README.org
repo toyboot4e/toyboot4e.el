@@ -33,6 +33,6 @@ bun run check-browser   # runs each Try it of the last build in headless Chrome,
 
 ** Deploy
 
-[[=.github/workflows/deploy.yml=]] builds the site and deploys it to Cloudflare Pages, as the project =toyboot4e-el=. It's
-for manual operation (=gh workflow run deploy.yml=) and requires the repository secrets (=CLOUDFLARE_API_TOKEN= and
-=CLOUDFLARE_ACCOUNT_ID=).
+[[=.github/workflows/deploy.yml=]] builds the site and deploys it to Cloudflare Pages, as the project =toyboot4e-el=, on
+each push to =main= or by hand (=gh workflow run deploy.yml=). It requires the repository secrets (=CLOUDFLARE_API_TOKEN=
+and =CLOUDFLARE_ACCOUNT_ID=).
