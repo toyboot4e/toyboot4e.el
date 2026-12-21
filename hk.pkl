@@ -15,6 +15,15 @@ local lint = new Mapping<String, Step> {
     glob = "**/*.ts"
     check = "bun test"
   }
+  ["zizmor"] {
+    glob = ".github/workflows/*"
+    check = "zizmor --offline .github/workflows"
+  }
+  // Needs the gh extension github/gh-actions-lock
+  ["actions_lock"] {
+    glob = ".github/workflows/*"
+    check = "gh actions-lock --verify-local"
+  }
   ["byte_compile"] {
     glob = "home/*.el"
     check = "${HK_EMACS:-emacs} -Q --batch --eval '(setq byte-compile-error-on-warn t byte-compile-docstring-max-column 120)' --eval '(setq byte-compile-dest-file-function (lambda (_) (make-temp-file \"hk\" nil \".elc\")))' -f batch-byte-compile {{ files }}"

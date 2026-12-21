@@ -28,6 +28,7 @@
               pkgs.bun
               pkgs.hk
               pkgs.pkl
+              pkgs.zizmor
             ];
             HK_EMACS = "${emacs}/bin/emacs";
             WASMACS_EMACS = "${emacs30}/bin/emacs";
