@@ -39,4 +39,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # It picks bun from bun.lock, but bun is on PATH only inside nix develop
+          packageManager: npm
           command: pages deploy out/htdocs --project-name=toyboot4e-el --branch=main
