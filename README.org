@@ -30,9 +30,3 @@ bun run check-browser   # runs each Try it of the last build in headless Chrome,
 - =scripts/wasmacs.ts= pins =wasmacs= to one commit. After fetchin the build, the script patches it:
   - The terminal's font and colours, caching by commit.
   - The Lisp and dump served gzipped, since Cloudflare Pages compresses no binary files.
-
-** Deploy
-
-[[=.github/workflows/deploy.yml=]] builds the site and deploys it to Cloudflare Pages, as the project =toyboot4e-el=, on
-each push to =main= or by hand (=gh workflow run deploy.yml=). It requires the repository secrets (=CLOUDFLARE_API_TOKEN=
-and =CLOUDFLARE_ACCOUNT_ID=).
