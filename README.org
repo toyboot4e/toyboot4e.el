@@ -2,6 +2,15 @@
 
 Playground of my Emacs Lisp packages with [[https://github.com/modeverv/wasmacs][wasmacs]].
 
+** Packages
+
+- [[https://github.com/toyboot4e/evil-block-ghost.el][evil-block-ghost]]
+- [[https://github.com/toyboot4e/magit-log-lanes.el][magit-log-lanes]]
+- [[https://github.com/toyboot4e/magit-hook-output.el][magit-hook-output]]
+- [[https://github.com/toyboot4e/markdown-appear.el][markdown-appear]]
+- [[https://github.com/toyboot4e/mermaid-inline.el][mermaid-inline]]
+- [[https://github.com/toyboot4e/forge-guard.el][forge-guard]]
+
 ** Listing packages
 
 Use each package's =README.org=:
