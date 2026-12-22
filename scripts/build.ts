@@ -70,9 +70,7 @@ const bundle: Bun.BuildOutput = await Bun.build({ entrypoints: [join(site, "main
 if (!bundle.success) {
   throw new AggregateError(bundle.logs, "bundling the page failed");
 }
-cpSync(join(site, "index.html"), join(htdocs, "index.html"));
-cpSync(join(site, "style.css"), join(htdocs, "style.css"));
-cpSync(join(site, "_headers"), join(htdocs, "_headers"));
+cpSync(site, htdocs, { recursive: true, filter: (path: string): boolean => !path.endsWith(".ts") });
 
 const files = readdirSync(htdocs, { recursive: true, encoding: "utf8" }).filter((f) =>
   statSync(join(htdocs, f)).isFile(),

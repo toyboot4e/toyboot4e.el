@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>toyboot4e.el</title>
+  <rect width="64" height="64" rx="14" fill="#6a3fc2" />
+  <g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+    <path d="M12.5 19Q3.5 32 12.5 45M20 19Q11 32 20 45M27.5 19Q18.5 32 27.5 45" />
+    <path d="M36.5 19Q45.5 32 36.5 45M44 19Q53 32 44 45M51.5 19Q60.5 32 51.5 45" />
+  </g>
+</svg>
