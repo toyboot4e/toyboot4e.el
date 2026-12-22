@@ -30,20 +30,17 @@
   </head>
   <body>
     <header class="band">
-      <div class="intro">
-        <h1>toyboot4e.el</h1>
-        <p>
-          Online playground for my ELisp packages, powered by
-          <a href="https://github.com/modeverv/wasmacs">wasmacs</a>
-        </p>
-      </div>
+      <h1>toyboot4e.el</h1>
+      <p>
+        Online playground for my ELisp packages, powered by
+        <a href="https://github.com/modeverv/wasmacs">wasmacs</a>
+      </p>
       <nav>
         <a href="https://github.com/toyboot4e/toyboot4e.el">GitHub</a>
       </nav>
     </header>
     <main class="band">
-      <h2 id="editor-heading">Editor</h2>
-      <section class="window" aria-labelledby="editor-heading">
+      <section class="window" aria-label="Editor">
         <div class="bar">
           <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
           <span id="title">GNU Emacs</span>
@@ -52,8 +49,7 @@
         <!-- biome-ignore lint/security/useIframeSandbox: wasmacs needs scripts and this origin's IndexedDB, which no safe sandbox allows -->
         <iframe id="emacs" title="Emacs"></iframe>
       </section>
-      <h2 id="packages-heading">Packages</h2>
-      <ol id="packages" aria-labelledby="packages-heading"></ol>
+      <ol id="packages" aria-label="Packages"></ol>
     </main>
   </body>
 </html>

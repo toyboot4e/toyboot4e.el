@@ -40,23 +40,21 @@ a {
 body > header {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 32px;
-  align-items: end;
-  justify-content: space-between;
-  padding-block: 20px 16px;
+  gap: 6px 20px;
+  align-items: baseline;
+  padding-block: 10px 8px;
 }
 h1 {
   margin: 0;
-  font: 700 clamp(30px, 3.6vw, 40px) / 1.05 var(--mono);
+  font: 700 24px / 1.05 var(--mono);
   letter-spacing: -0.04em;
 }
-.intro p {
-  margin-block: 6px 0;
-  margin-inline: 0;
-  max-inline-size: 62ch;
+body > header p {
+  margin: 0;
   color: var(--muted);
 }
 nav {
+  margin-inline-start: auto;
   display: flex;
   gap: 20px;
   font-weight: 600;
@@ -71,12 +69,11 @@ main {
   flex: 1;
   min-block-size: 0;
   display: grid;
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 380px;
-  gap: 10px 20px;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 380px;
+  gap: 16px 20px;
   padding-block-end: 16px;
 }
 .window {
-  grid-area: 2 / 1;
   display: flex;
   flex-direction: column;
   min-block-size: 420px;
@@ -131,20 +128,7 @@ main {
   border: 0;
   background: var(--term);
 }
-#editor-heading {
-  grid-area: 1 / 1;
-}
-#packages-heading {
-  grid-area: 1 / 2;
-}
-h2 {
-  margin: 0;
-  font-size: 20px;
-  color: var(--muted);
-  font-weight: 600;
-}
 ol {
-  grid-area: 2 / 2;
   min-block-size: 0;
   margin: 0;
   padding: 0;
@@ -257,6 +241,10 @@ a:focus-visible {
   body {
     block-size: auto;
   }
+  body > header p {
+    order: 1;
+    flex-basis: 100%;
+  }
   main {
     grid-template: none / minmax(0, 1fr);
   }
@@ -265,12 +253,7 @@ a:focus-visible {
     min-block-size: 280px;
     scroll-margin-block: 10px;
   }
-  #packages-heading {
-    grid-area: 3 / 1;
-    margin-block-start: 10px;
-  }
   ol {
-    grid-area: 4 / 1;
     overflow: visible;
   }
 }
