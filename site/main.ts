@@ -35,6 +35,7 @@ function element<T extends Element>(selector: string, type: new () => T, root: P
 const statusLine = element("#status", HTMLElement);
 const title = element("#title", HTMLElement);
 const frame = element("#emacs", HTMLIFrameElement);
+const editor = element(".window", HTMLElement);
 const list = element("#packages", HTMLElement);
 
 function seedHome(bytes: Uint8Array): Promise<void> {
@@ -199,7 +200,11 @@ function wireTryIt(li: HTMLLIElement, p: Package): void {
   if (!p.after) {
     next.remove();
   }
-  button.addEventListener("click", () => boot(`(toyboot4e-demo-try ${JSON.stringify(p.name)})`, p.name));
+  button.addEventListener("click", () => {
+    // On a narrow screen the list is below the editor
+    editor.scrollIntoView({ block: "nearest" });
+    boot(`(toyboot4e-demo-try ${JSON.stringify(p.name)})`, p.name);
+  });
 }
 
 function card(p: Package): HTMLLIElement {
