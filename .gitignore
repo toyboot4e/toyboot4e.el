@@ -1,4 +1,5 @@
 /.direnv/
 /node_modules/
 /out/
+/.cloudflare/
 /.wrangler/

@@ -27,6 +27,8 @@
               pkgs.biome
               pkgs.bun
               pkgs.hk
+              # Runs cf
+              pkgs.nodejs
               pkgs.pkl
               pkgs.zizmor
             ];

@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-// Builds the site, then serves out/htdocs as Cloudflare Pages does, with the headers of its _headers file.
+// Builds the site, then serves out/htdocs as Cloudflare Workers does, with the headers of its _headers file.
 //
 //   bun run serve [--port PORT] [--source DIR] [--no-build]
 //

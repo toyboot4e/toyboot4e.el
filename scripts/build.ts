@@ -30,7 +30,7 @@ interface Package {
   url: string;
 }
 
-// Cloudflare Pages takes up to 20,000 files of up to 25 MiB
+// Cloudflare Workers takes up to 20,000 files of up to 25 MiB
 const maxFiles = 20_000;
 const maxFileSize = 26_214_400;
 
@@ -77,9 +77,9 @@ const files = readdirSync(htdocs, { recursive: true, encoding: "utf8" }).filter(
 );
 const large = files.filter((f) => statSync(join(htdocs, f)).size > maxFileSize);
 if (large.length > 0) {
-  throw new Error(`over 25 MiB for Cloudflare Pages: ${large.join(", ")}`);
+  throw new Error(`over 25 MiB for Cloudflare Workers: ${large.join(", ")}`);
 }
 if (files.length > maxFiles) {
-  throw new Error(`${files.length} files, over 20,000 for Cloudflare Pages`);
+  throw new Error(`${files.length} files, over 20,000 for Cloudflare Workers`);
 }
 console.error(`built ${htdocs}: ${demos.map((r) => r.name).join(", ")}`);

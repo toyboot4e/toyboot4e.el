@@ -1,6 +1,6 @@
-name: Redirect GitHub Pages to Cloudflare Pages
+name: Redirect GitHub Pages to Cloudflare Workers
 
-# GitHub Pages cannot send HTTP redirects: every path serves a page that forwards to the same path on pages.dev.
+# GitHub Pages cannot send HTTP redirects: every path serves a page that forwards to the same path on workers.dev.
 on:
   workflow_dispatch: {}
 
