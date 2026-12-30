@@ -10,6 +10,7 @@ const fullCommit = /^[0-9a-f]{40}$/u;
 const obstacles = new Map<string, string>([
   ["mermaid-inline", "Not here: it needs a Mermaid CLI and a graphical frame"],
   ["forge-guard", "Not here: it needs network and a GitHub token"],
+  ["magit-log-ci", "Not here: it needs network and the GitHub CLI"],
 ]);
 
 function isFullCommit(commit: unknown): commit is string {

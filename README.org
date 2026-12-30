@@ -10,6 +10,7 @@ Playground of my Emacs Lisp packages with [[https://github.com/modeverv/wasmacs]
 - [[https://github.com/toyboot4e/markdown-appear.el][markdown-appear]]
 - [[https://github.com/toyboot4e/mermaid-inline.el][mermaid-inline]]
 - [[https://github.com/toyboot4e/forge-guard.el][forge-guard]]
+- [[https://github.com/toyboot4e/magit-log-ci.el][magit-log-ci]]
 
 ** Listing packages
 
